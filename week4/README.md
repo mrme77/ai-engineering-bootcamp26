@@ -182,6 +182,10 @@ Answer closed-book before checking the rubrics.
 
 ## 7. Frontier Lab Resources
 
+### Documentation & Articles
 - **OpenAI — Evaluation Best Practices Guide:** https://developers.openai.com/api/docs/guides/evaluation-best-practices
 - **Anthropic — Demystifying Evals for AI Agents:** https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
 - **Anthropic — Effective Context Engineering for AI Agents (Compaction & Memory):** https://www.anthropic.com/research/effective-context-engineering-for-ai-agents
+
+### Video Walkthroughs
+- **Hamel Husain — Error Analysis: The Highest ROI Technique In AI Engineering (YouTube):** https://www.youtube.com/watch?v=e2i6JbU2R-s

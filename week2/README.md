@@ -175,9 +175,13 @@ Answer closed-book before checking the rubrics.
 
 ## 7. Frontier Lab Resources
 
+### Documentation, Articles & Interactive Notebook
 - **Google Cloud Docs — Fine-Tune RAG Transformations:** https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/fine-tune-rag-transformations
 - **Google Cloud Docs — Use Embedding Models:** https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/use-embedding-models
 - **Google Gemini API — Embeddings Guide:** https://ai.google.dev/gemini-api/docs/embeddings
 - **Google Gemini API — Structured Outputs Guide:** https://ai.google.dev/gemini-api/docs/structured-outputs
-- **Google Colab — Hands-On Mini RAG with Gemini:** https://colab.research.google.com/github/Labellerr/Hands-On-Learning-in-Computer-Vision/blob/main/Build%20your%20AI%20Agents/RAG_with_gemini.ipynb
+- **Google Colab — Hands-On Mini RAG with Gemini:** https://colab.research.google.com/github/Labellerr/Hands-On-Learning-in-Computer-Vision/blob/main/Build%20your%20AI%20Agents/RAG_with_gemini.ipynb *(Free browser-based Python notebook hosted by Google—open the link and run cells step-by-step with no local installation required.)*
 - **Anthropic — Contextual Retrieval:** https://www.anthropic.com/research/contextual-retrieval
+
+### Video Walkthroughs
+- **Redis — What Is RAG? Retrieval-Augmented Generation Explained Simply (YouTube):** https://www.youtube.com/watch?v=xPMQ2cVbUTI

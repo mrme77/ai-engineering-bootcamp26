@@ -248,6 +248,7 @@ Answer these closed-book before inspecting the rubrics below.
 
 ## 8. Frontier Lab Resources
 
+### Documentation & Articles
 - **OpenAI — Text Generation Guide:** https://developers.openai.com/api/docs/guides/text
 - **OpenAI — Prompt Engineering Guide:** https://developers.openai.com/api/docs/guides/prompt-engineering
 - **OpenAI — Structured Outputs Guide:** https://developers.openai.com/api/docs/guides/structured-outputs
@@ -255,3 +256,6 @@ Answer these closed-book before inspecting the rubrics below.
 - **Anthropic — Effective Context Engineering for AI Agents:** https://www.anthropic.com/research/effective-context-engineering-for-ai-agents
 - **Anthropic — Tool Use Overview:** https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
 - **Anthropic — Advanced Tool Use:** https://www.anthropic.com/research/advanced-tool-use
+
+### Video Walkthroughs
+- **Anthropic — AI Prompt Engineering: A Deep Dive (YouTube):** https://www.youtube.com/watch?v=T9aRN5JkmL8

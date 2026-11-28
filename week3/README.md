@@ -181,6 +181,7 @@ Answer closed-book before checking the rubrics.
 
 ## 7. Frontier Lab & Primary Resources
 
+### Documentation & Specifications
 - **Anthropic — Building Effective Agents:** https://www.anthropic.com/engineering/building-effective-agents
 - **Anthropic — Tool Use Overview:** https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
 - **Anthropic — Advanced Tool Use:** https://www.anthropic.com/research/advanced-tool-use
@@ -189,4 +190,8 @@ Answer closed-book before checking the rubrics.
 - **Google — Announcing the Agent2Agent (A2A) Protocol:** https://developers.google.com/blog/announcing-the-agent2agent-protocol-a2a
 - **Agent2Agent (A2A) Official Specification:** https://www.a2aprotocol.org/
 - **LangGraph Documentation — Persistence & Memory:** https://docs.langchain.com
-- **YouTube — LangGraph Memory & State Management Tutorial:** https://www.youtube.com/watch?v=59GB3tW2Kns
+
+### Video Walkthroughs & Workshops
+- **Anthropic (Barry Zhang) — How We Build Effective Agents (YouTube):** https://www.youtube.com/watch?v=D7_ipDqhtwk
+- **Anthropic (Mahesh Murag) — Building Agents with Model Context Protocol (MCP) Full Workshop (YouTube):** https://www.youtube.com/watch?v=kQmXtrmQ5Zg
+- **LangGraph — Memory & State Management Tutorial (YouTube):** https://www.youtube.com/watch?v=59GB3tW2Kns

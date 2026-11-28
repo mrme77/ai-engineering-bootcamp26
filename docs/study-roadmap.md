@@ -126,6 +126,14 @@ All primary links below are drawn from frontier labs (OpenAI, Anthropic, Google)
 - [Hands-On Mini RAG with Gemini (Colab)](https://colab.research.google.com/github/Labellerr/Hands-On-Learning-in-Computer-Vision/blob/main/Build%20your%20AI%20Agents/RAG_with_gemini.ipynb) — End-to-end chunking, similarity scoring, and grounded synthesis walkthrough.
 - [Announcing the Agent2Agent (A2A) Protocol](https://developers.google.com/blog/announcing-the-agent2agent-protocol-a2a) & [A2A Specification](https://www.a2aprotocol.org/) — Cross-agent discovery, Agent Cards, and task interoperability.
 
+### Video Walkthroughs & Workshops
+- **Week 1 — Anthropic: AI Prompt Engineering Deep Dive:** https://www.youtube.com/watch?v=T9aRN5JkmL8
+- **Week 2 — Redis: What Is RAG? Explained Simply:** https://www.youtube.com/watch?v=xPMQ2cVbUTI
+- **Week 3 — Anthropic (Barry Zhang): How We Build Effective Agents:** https://www.youtube.com/watch?v=D7_ipDqhtwk
+- **Week 3 — Anthropic (Mahesh Murag): Building Agents with MCP (Full Workshop):** https://www.youtube.com/watch?v=kQmXtrmQ5Zg
+- **Week 3 — LangGraph: Memory & State Management Tutorial:** https://www.youtube.com/watch?v=59GB3tW2Kns
+- **Week 4 — Hamel Husain: Error Analysis — The Highest ROI Technique In AI Engineering:** https://www.youtube.com/watch?v=e2i6JbU2R-s
+
 ### Orchestration & Local Inference Primitives
 - [LangGraph Persistence & Memory Docs](https://docs.langchain.com) & [LangGraph Memory & State Management Tutorial (YouTube)](https://www.youtube.com/watch?v=59GB3tW2Kns) — Thread-scoped checkpointers vs. cross-session stores.
 - [Apple MLX (`mlx-lm`)](https://github.com/ml-explore/mlx-lm), [`llama.cpp`](https://github.com/ggml-org/llama.cpp), and [Ollama](https://github.com/ollama/ollama) — Apple Silicon local ~30B LLM runtimes exposing OpenAI-compatible HTTP endpoints.
