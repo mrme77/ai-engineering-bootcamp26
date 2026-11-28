@@ -1,5 +1,12 @@
 # Render deployment
 
+On 2026-11-28, the user confirmed PR #3 was merged, the backend redeployed with
+one worker, and the separate Streamlit service works. The backend's initial
+missing-key error was resolved by renaming `OPENROUTER_API_KEY` to
+`OPENAI_API_KEY` and redeploying. The UI uses `ASK_API_URL` and needs no provider
+key. URLs and secret values are not recorded here. The instructions below are
+the reproducible setup; submission screenshots and live curl proof remain pending.
+
 The root `render.yaml` defines two Python Web Services on the Free compute plan.
 Both use `main` and `.python-version` to select Python 3.14. Automatic deployments
 are disabled; deploy reviewed changes manually. No database or disk is configured.

@@ -96,8 +96,9 @@ usage reporting, and error states. They require no real keys or paid requests.
 `week5/` are reserved for later coursework. [The handoff](docs/handoff.md) records
 verification and remaining work.
 
-The user reported a successful Render backend `/health` check. Streamlit deployment,
-live `/ask` proof, and deployment of the usage limits remain outstanding. Set the
+The user confirmed both Render services work after merging the usage limits and
+redeploying the backend. Live curl proof and submission screenshots remain
+unconfirmed. Set the
 OpenRouter key as `OPENAI_API_KEY` in the backend's hosting environment; it cannot
 use your Mac's Keychain. Submit deployed URLs privately in Maven, keeping them
 out of this repository and public screenshots. Verify wallet settings separately.

@@ -19,6 +19,39 @@ Python 3.11 or newer is required. Git was initialized on 2026-11-22;
 the initial implementation is on `feat/ask-endpoint` for pull-request review.
 Contributor guidance lives in `AGENTS.md`.
 
+### Live deployment status (2026-11-28)
+
+The user confirmed PR #3 was merged and manually redeployed the FastAPI backend
+from `main`. The supplied Render log showed the service Live with one worker.
+They then deployed a separate Streamlit Web Service and confirmed the application
+works after correcting the backend environment-variable name.
+
+- Backend start command: `uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1`.
+- Streamlit start command: `python -m streamlit run streamlit_app.py --server.address 0.0.0.0 --server.port $PORT --server.headless true`.
+- Backend secret: `OPENAI_API_KEY`, containing the dedicated OpenRouter key.
+- Streamlit configuration: `ASK_API_URL`, containing the backend HTTPS base URL,
+  without `/ask` or `/health`. No provider key is required on Streamlit.
+- Initial UI failure: the backend variable was named `OPENROUTER_API_KEY`, but
+  `credentials.py` reads `OPENAI_API_KEY`. Renaming it and redeploying resolved
+  the missing-key error, as confirmed by the user.
+
+The deployment uses Render's Dashboard, independently of the agent plugin.
+Both web-service URLs are public; repository visibility does not restrict them.
+No password or API access token is configured. The merged limits are five calls
+per rolling minute across the app, one active call, 2,000 input characters, and
+500 output tokens. Live enforcement has not been independently tested by the
+agent. The limiter resets on process restart; keep one worker and backend instance.
+
+Deployment success is user-reported; the agent has not made a paid live request.
+Deployment URLs and secret values are deliberately excluded from these notes.
+Submission screenshots, live curl proof, wallet settings, and private Maven
+submission remain unconfirmed.
+
+After PR #3 was merged, the local checkout switched to `main` and fast-forwarded
+to the remote merge commit. The user granted a one-time exception to commit this
+deployment documentation directly to `main`. Future AI changes still require a
+feature branch and reviewed PR. Check Git again before starting the next task.
+
 ## Run Locally
 
 From the project root:
@@ -168,7 +201,8 @@ configuration together with the usage limits on 2026-11-28.
 The Blueprint passed validation against Render's published JSON schema.
 Gitleaks found no secrets in the Blueprint, and `git diff --check` passed.
 No application code changed; the application test suite was not rerun for this
-configuration-only preparation.
+configuration-only preparation. See the current deployment status above for the
+subsequent manual deployment and credential-name fix.
 
 ### Week 1 submission review (2026-11-26)
 
@@ -213,5 +247,7 @@ give an example, and ask one understanding-check question. Then implement the
 assessment, persistence, and next-exercise milestone, add course-note grounding,
 and evaluate local inference.
 
-Review and merge the initial implementation through its pull request.
+PRs #1 and #2 were previously merged; the user confirmed PR #3 was also merged.
+The dated setup and usage-limit sections above record earlier stages; the live
+deployment status at the top supersedes their outstanding deployment steps.
 Update this handoff after material changes to setup, behavior, or verification.
