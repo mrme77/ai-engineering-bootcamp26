@@ -92,9 +92,17 @@ python -m pytest -q
 Tests mock provider calls and HTTP requests, including the Streamlit form, answers,
 usage reporting, and error states. They require no real keys or paid requests.
 
-[Week 1](week1/README.md) tracks the submission requirements. `week2/` through
-`week5/` are reserved for later coursework. [The handoff](docs/handoff.md) records
-verification and remaining work.
+[The study roadmap](docs/study-roadmap.md) maps the 4-week bootcamp curriculum and
+Week 5 Demo Day runbook onto the Bootcamp Study Assistant product spec, paired with a
+machine-readable concept bank in [`curriculum/concepts.json`](curriculum/concepts.json):
+
+- [Week 1](week1/README.md): APIs, structured outputs, token economics, context engineering, and submission checklist.
+- [Week 2](week2/README.md): Measurable hybrid RAG, calibrated abstention, and structured learner state.
+- [Week 3](week3/README.md): Hand-written agent loops, LangGraph state/routing, cross-session stores, MCP, and A2A.
+- [Week 4](week4/README.md): Trace-driven error analysis, CI eval gates, compound memory, and Render persistence.
+- [Week 5](week5/README.md): Demo Day acceptance runbook and Apple M4 Pro (48 GB) local ~30B LLM evaluation lab.
+
+[The handoff](docs/handoff.md) records verification and remaining work.
 
 The user confirmed both Render services work after merging the usage limits and
 redeploying the backend. Live curl proof and submission screenshots remain
