@@ -1,0 +1,285 @@
+{
+  "schema_version": "1.0.0",
+  "curriculum_title": "Agentic AI Engineering Bootcamp — Study Assistant Concept Bank",
+  "milestone_1_concepts": [
+    "structured-outputs-and-context-engineering",
+    "rag-vs-model-training-and-structured-state",
+    "stateful-agent-loops-and-cross-session-memory"
+  ],
+  "concepts": [
+    {
+      "concept_id": "structured-outputs-and-context-engineering",
+      "title": "Structured Outputs, Schema Validation & Context Engineering",
+      "week": 1,
+      "milestone_group": "milestone_1_core",
+      "source_doc": "week1/README.md",
+      "learning_objectives": [
+        {
+          "id": "LO-1.1",
+          "statement": "Distinguish constrained JSON Schema decoding from prompt-only formatting and enforce runtime invariants with Pydantic."
+        },
+        {
+          "id": "LO-1.2",
+          "statement": "Separate schema validity from semantic truthfulness and enforce strict course-note grounding rules."
+        },
+        {
+          "id": "LO-1.3",
+          "statement": "Design system prompts and context payloads that respect finite attention budgets and prevent context rot."
+        },
+        {
+          "id": "LO-1.4",
+          "statement": "Control LLM cost and tail latency using token budgets, zero-retry fail-fast boundaries, and provider-reported usage accounting."
+        }
+      ],
+      "common_misconceptions": [
+        {
+          "tag": "schema_equals_truth",
+          "description": "Assuming a valid Pydantic/JSON Schema response guarantees factual accuracy or valid course-note citations.",
+          "diagnostic_signal": "Learner treats successful JSON parsing as proof that citations or answers are grounded.",
+          "remediation_focus": "Contrast structural contract validation (syntax/types) with domain invariants and retrieval faithfulness checks."
+        },
+        {
+          "tag": "infinite_context_fallacy",
+          "description": "Believing large model context windows eliminate the need to curate system instructions, history, and tool payloads.",
+          "diagnostic_signal": "Learner proposes dumping all course notes and raw logs into every prompt because they fit in 128k tokens.",
+          "remediation_focus": "Explain finite attention budgets, context rot, latency scaling (prefill TTFT), and token cost economics."
+        },
+        {
+          "tag": "local_token_estimate_billing",
+          "description": "Using rough client-side character/word heuristics instead of provider-reported usage accounting to track spend.",
+          "diagnostic_signal": "Learner computes cost with len(text)/4 without validating upstream usage payloads.",
+          "remediation_focus": "Show why provider-reported usage.total_tokens and usage.cost are authoritative and why malformed accounting fails closed (HTTP 502)."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_id": "ex-1-diagnostic",
+          "kind": "initial_diagnostic",
+          "title": "Audit a Fragile Prompt-Parsed Assessment Endpoint",
+          "prompt": "A FastAPI /assess endpoint asks an LLM to 'reply in valid JSON with score and citation' and calls json.loads(). In production, 4% of calls fail with Markdown code fences, and 12% cite a non-existent 'Week 2 Slide 9' even when no notes were supplied. Redesign the request/response contract and prompt boundary.",
+          "expected_signals": [
+            "Enforce JSON Schema / Structured Outputs at the provider boundary plus strict Pydantic validation in Python.",
+            "Include an explicit grounding flag or nullable citation list so the schema allows abstention when no notes are supplied.",
+            "Instruct the model never to claim course-note backing unless notes are explicitly injected in context."
+          ]
+        },
+        {
+          "exercise_id": "ex-1-transfer",
+          "kind": "returning_session_transfer",
+          "title": "Debug Schema-Valid Hallucinations Under Token Pressure",
+          "prompt": "After adopting Structured Outputs with a required `citation: str` field and dumping 18,000 tokens of raw chat history into context, JSON parsing errors drop to 0%, yet the model now fabricates plausible filenames for topics outside the notes and p95 latency tripled. Diagnose both root causes and specify the exact schema and context fixes.",
+          "expected_signals": [
+            "Identify that a required non-nullable citation field forces the model to hallucinate to satisfy constrained decoding.",
+            "Replace with optional citations + explicit insufficient_notes boolean and cross-check returned citation IDs in application code.",
+            "Compact or drop irrelevant chat history to reverse context rot and cut prefill latency and input token cost."
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "rag-vs-model-training-and-structured-state",
+      "title": "Measurable RAG, Grounding & RAG vs. Model Training vs. Structured State",
+      "week": 2,
+      "milestone_group": "milestone_1_core",
+      "source_doc": "week2/README.md",
+      "learning_objectives": [
+        {
+          "id": "LO-2.1",
+          "statement": "Differentiate RAG (non-parametric runtime context), fine-tuning (parametric weight updates), long-context stuffing, and structured database queries."
+        },
+        {
+          "id": "LO-2.2",
+          "statement": "Design Markdown-aware chunking with metadata preservation and evaluate chunk_size, chunk_overlap, and contextual prefixes."
+        },
+        {
+          "id": "LO-2.3",
+          "statement": "Combine dense vector search with lexical BM25 (hybrid retrieval) and cross-encoder reranking to reduce retrieval failure rates."
+        },
+        {
+          "id": "LO-2.4",
+          "statement": "Measure retrieval quality offline using Recall@k, MRR, and NDCG@k on a golden query-to-chunk dataset rather than eyeballing answers."
+        },
+        {
+          "id": "LO-2.5",
+          "statement": "Implement a calibrated abstention gate that returns an honest insufficient-notes response when retrieved evidence does not cover the query."
+        }
+      ],
+      "common_misconceptions": [
+        {
+          "tag": "rag_equals_model_training",
+          "description": "Confusing RAG ingestion (embedding and indexing documents) with fine-tuning or training the LLM's weights.",
+          "diagnostic_signal": "Learner states that indexing new course notes trains the model or permanently updates its internal knowledge.",
+          "remediation_focus": "Show that RAG leaves model weights completely frozen and injects retrieved passages at inference time, enabling instant updates and traceable citations."
+        },
+        {
+          "tag": "vector_search_for_structured_state",
+          "description": "Using semantic vector search over chat transcripts to decide what concept a learner should practice next instead of querying structured mastery records.",
+          "diagnostic_signal": "Learner proposes embedding past conversations to calculate weak concepts or pick the next exercise.",
+          "remediation_focus": "Explain why exact relational queries over structured progress state are deterministic, auditable, fast, and immune to embedding similarity drift."
+        },
+        {
+          "tag": "cosine_threshold_as_faithfulness",
+          "description": "Assuming a high embedding cosine similarity score guarantees the chunk actually answers the user's question.",
+          "diagnostic_signal": "Learner relies solely on similarity > 0.75 without checking lexical mismatch, reranker scores, or grounding verification.",
+          "remediation_focus": "Demonstrate how topically adjacent chunks score high in vector space while lacking the specific fact needed, requiring reranking and calibrated abstention."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_id": "ex-2-diagnostic",
+          "kind": "initial_diagnostic",
+          "title": "Choose the Right Mechanism for Course Notes vs. Progress Tracking",
+          "prompt": "Your Study Assistant must (a) cite updated Week 2 lecture notes uploaded 5 minutes ago, (b) enforce a consistent Socratic coaching tone, and (c) answer 'What should I practice next based on my last 3 quizzes?' For each requirement, choose among RAG, fine-tuning, prompt instructions, or structured database queries—and justify why RAG is NOT model training.",
+          "expected_signals": [
+            "(a) RAG: fresh external knowledge requiring citations without retraining frozen weights.",
+            "(b) Prompt/system instructions first (fine-tuning only if style/format fails at scale).",
+            "(c) Structured database query over saved concept mastery state, not vector search.",
+            "Explicitly state that RAG retrieves text into the context window at inference time without modifying model parameters."
+          ]
+        },
+        {
+          "exercise_id": "ex-2-transfer",
+          "kind": "returning_session_transfer",
+          "title": "Diagnose Stale Policy Answers and Missing Citations in Production",
+          "prompt": "A team fine-tuned a 30B model on Q1 compliance policies, then noticed Q2 policy updates are ignored and the model invents policy section numbers. A teammate suggests 're-running fine-tuning nightly' and 'embedding user quiz scores into the same vector index.' Critique both proposals and design a measurable retrieval + abstention alternative.",
+          "expected_signals": [
+            "Reject nightly fine-tuning for volatile factual documents; weights are slow to update and cannot guarantee verbatim citations.",
+            "Use hybrid RAG (vector + BM25 + reranker) with section metadata and an abstention threshold when no Q2 chunk supports the claim.",
+            "Keep user quiz scores in a structured relational store rather than mixing them into a document vector index.",
+            "Specify offline retrieval metrics (Recall@k, MRR) and an unanswerable test split."
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "stateful-agent-loops-and-cross-session-memory",
+      "title": "Hand-Written Agent Loops, Explicit State Routing & Cross-Session Memory",
+      "week": 3,
+      "milestone_group": "milestone_1_core",
+      "source_doc": "week3/README.md",
+      "learning_objectives": [
+        {
+          "id": "LO-3.1",
+          "statement": "Distinguish deterministic workflows from autonomous agent loops and implement a bounded hand-written tool loop before adopting a framework."
+        },
+        {
+          "id": "LO-3.2",
+          "statement": "Model multi-step study workflows in LangGraph with explicit typed state, conditional edges, and step/cost termination guards."
+        },
+        {
+          "id": "LO-3.3",
+          "statement": "Differentiate thread-scoped checkpointers (short-term execution state) from cross-session long-term memory stores (durable learner mastery)."
+        },
+        {
+          "id": "LO-3.4",
+          "statement": "Evaluate when to expose capabilities via MCP (model-to-tool/resource protocol) vs. A2A (agent-to-agent protocol) vs. direct Python modules."
+        }
+      ],
+      "common_misconceptions": [
+        {
+          "tag": "checkpointer_equals_long_term_memory",
+          "description": "Believing a LangGraph checkpointer automatically shares learner mastery across brand-new sessions with new thread IDs.",
+          "diagnostic_signal": "Learner configures MemorySaver/PostgresSaver by thread_id and expects Session 2 to remember Session 1's weak concepts.",
+          "remediation_focus": "Contrast thread-scoped checkpoint state (resuming one conversation) with namespace-scoped long-term Store/DB records keyed by (learner_id, concept_id)."
+        },
+        {
+          "tag": "framework_or_multiagent_by_default",
+          "description": "Spinning up multiple autonomous agents when a deterministic state graph or single tool loop is simpler, cheaper, and easier to debug.",
+          "diagnostic_signal": "Learner proposes 4 autonomous agents (Tutor, Grader, Retriever, Planner) with free-form chatter for a 4-step deterministic pipeline.",
+          "remediation_focus": "Apply Anthropic's workflow-first principle: use explicit state transitions and narrow model calls where routing is deterministic."
+        },
+        {
+          "tag": "mcp_manages_agent_state",
+          "description": "Assuming MCP handles conversation threads, planning loops, or learner memory orchestration.",
+          "diagnostic_signal": "Learner treats MCP as a replacement for LangGraph or backend persistence.",
+          "remediation_focus": "Clarify that MCP is a JSON-RPC capability/tool/resource protocol; orchestration state and persistence remain in the host application."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_id": "ex-3-diagnostic",
+          "kind": "initial_diagnostic",
+          "title": "Design a Bounded Assessment Loop and Cross-Session Handoff",
+          "prompt": "Map the Bootcamp Study Assistant flow (load history -> retrieve notes -> grade answer -> record misconception -> recommend next exercise) as an explicit state graph. Specify which transitions should be deterministic Python code vs. LLM calls, where loop bounds live, and how Session 2 (with a fresh thread_id) retrieves Session 1's weak concept.",
+          "expected_signals": [
+            "Keep history loading, score persistence, and next-exercise selection logic deterministic or schema-constrained rather than open-ended chatter.",
+            "Enforce max_steps and per-request token/call budgets compatible with the Render single-worker limiter.",
+            "Store learner mastery and misconception tags in a cross-session persistent store keyed by learner_id + concept_id, distinct from thread_id checkpoints."
+          ]
+        },
+        {
+          "exercise_id": "ex-3-transfer",
+          "kind": "returning_session_transfer",
+          "title": "Debug Memory Amnesia and Tool-Schema Bloat Across Sessions",
+          "prompt": "A LangGraph study agent works inside one browser tab using PostgresSaver, but every time the learner opens a new session the agent re-asks the exact same Week 1 question. Meanwhile, connecting 35 MCP tools pushed prompt input tokens from 900 to 11,500 per turn. Explain both bugs and architect the fix.",
+          "expected_signals": [
+            "PostgresSaver checkpoints are isolated per thread_id; add a cross-thread Store or relational table queried at session start to load prior mastery and exclude already-used scenarios.",
+            "Avoid loading all 35 MCP tool schemas into every turn; scope/filter tools per graph node or use progressive tool discovery to eliminate context pollution."
+          ]
+        }
+      ]
+    },
+    {
+      "concept_id": "production-evals-and-compound-memory",
+      "title": "Trace-Driven Evals, CI Quality Gates & Compound Memory",
+      "week": 4,
+      "milestone_group": "milestone_2_capstone",
+      "source_doc": "week4/README.md",
+      "learning_objectives": [
+        {
+          "id": "LO-4.1",
+          "statement": "Capture structured execution traces and perform error analysis to turn real production failures into eval test cases."
+        },
+        {
+          "id": "LO-4.2",
+          "statement": "Combine deterministic code assertions, validated LLM-as-a-judge rubrics, and multi-turn trajectory evals in CI."
+        },
+        {
+          "id": "LO-4.3",
+          "statement": "Design hybrid graph + vector compound memory with periodic consolidation so cross-session context stays compact and accurate."
+        },
+        {
+          "id": "LO-4.4",
+          "statement": "Persist learner state across Render restarts/redeploys and verify model-swapping portability."
+        }
+      ],
+      "common_misconceptions": [
+        {
+          "tag": "uncalibrated_judge_as_truth",
+          "description": "Shipping an LLM-as-a-judge prompt in CI without measuring its agreement against human-labeled ground truth.",
+          "diagnostic_signal": "Learner writes a 1-to-5 judge prompt and trusts CI pass rates without checking false positives or verbosity bias.",
+          "remediation_focus": "Require human-labeled calibration sets, binary/rubric criteria, and agreement metrics before gating deploys on model judges."
+        },
+        {
+          "tag": "ephemeral_disk_persistence",
+          "description": "Writing SQLite or JSON files to a standard Render Web Service filesystem and assuming data survives redeploys or restarts.",
+          "diagnostic_signal": "Learner stores progress.json in the repo working directory on Render free tier.",
+          "remediation_focus": "Explain ephemeral container filesystems on PaaS hosts and require managed Postgres or attached persistent storage."
+        }
+      ],
+      "exercises": [
+        {
+          "exercise_id": "ex-4-diagnostic",
+          "kind": "initial_diagnostic",
+          "title": "Build a CI Gate Proving Demo Day Criterion #5",
+          "prompt": "Design a zero-cost CI test suite and a nightly live-model eval suite for the Bootcamp Study Assistant. Specify which invariants belong in deterministic pytest assertions vs. calibrated LLM-as-a-judge checks, and write the exact behavioral assertion proving that saving a misconception changes the next recommended exercise.",
+          "expected_signals": [
+            "Deterministic CI (mocked): schema validity, citation ID membership in retrieved chunks, abstention on empty retrieval, and before/after assertion that saving a failed concept changes next_exercise_id.",
+            "Calibrated LLM-as-judge: explanation clarity, pedagogical quality, and semantic grading accuracy validated against a small human-labeled calibration set.",
+            "Held-out evaluation split kept separate from prompt-tuning examples."
+          ]
+        },
+        {
+          "exercise_id": "ex-4-transfer",
+          "kind": "returning_session_transfer",
+          "title": "Fix Silent Eval Overfitting and Render State Resets",
+          "prompt": "After a week of prompt tuning, your 15-example eval score hit 100%, yet learners report inaccurate feedback on novel questions—and every Render deploy wipes their study progress. Diagnose both failures and propose a production remediation plan.",
+          "expected_signals": [
+            "Prompt overfitting on a tiny unsplit eval set: create a held-out test set seeded from real production traces via error analysis.",
+            "Ephemeral filesystem reset on Render: move progress & misconception persistence to a managed external database (e.g., Postgres) and verify restart survival with an integration check."
+          ]
+        }
+      ]
+    }
+  ]
+}
