@@ -2,6 +2,41 @@
 
 ## Current State
 
+### Cohort authentication work (pending rollout)
+
+On `feat/cohort-google-auth`, Google sign-in now gates the Streamlit question form.
+The signed-in identity must have a verified Google email on the comma-separated
+`COHORT_ALLOWED_EMAILS` allowlist. Configuration and membership are checked on
+every rerun; missing settings or an empty allowlist deny access. Users can sign out.
+This work does not alter the cohort curriculum or implement progress persistence.
+
+FastAPI `/ask` now requires `Authorization: Bearer` with the shared `ASK_API_TOKEN`.
+The token must be at least 32 characters and is compared without ordinary string
+equality. Missing server configuration returns 503; missing or wrong caller tokens
+return 401 before provider credential lookup or quota use. `/health` stays public.
+`ask_client.py` attaches this token on server-side calls; the OpenRouter key is
+still backend-only. Existing request, concurrency, input, and output limits remain.
+
+`requirements.txt` enables `streamlit[auth]`. Native Google OIDC settings live in
+ignored local `.streamlit/secrets.toml` or Render's secret file
+`streamlit-secrets.toml`, loaded from `/etc/secrets/streamlit-secrets.toml`.
+The tracked `.streamlit/secrets.example.toml` is blank. New environment variable
+names are documented in `.env.example`; no real credentials were inspected or set.
+
+`docs/cohort-auth.md` covers Google client creation, audience/test users, exact
+callback registration, cookie signing, Render variables, and rollout ordering.
+Real Google OAuth and the live deployment have not been tested or changed.
+The user approved committing this authentication work and opening a PR. Review,
+Google credentials, private Render configuration, and redeployment of both services
+are required before it protects the live app. Configure the shared token on both
+services before rollout, then deploy the backend followed by Streamlit.
+The dated deployment notes below describe the earlier unauthenticated release.
+
+All 73 tests passed with mocked Google identities and provider calls. They cover
+sign-in and sign-out controls, cohort rejection, missing configuration, membership
+revocation on rerun, token failures before model work, and authenticated API calls.
+The real browser-based Google OAuth flow remains a deployment check.
+
 `main.py` exports a FastAPI app. `GET /health` returns `{"status":"ok"}`.
 `POST /ask` accepts `{"question":"..."}`, calls OpenRouter once, and returns
 `answer`, `model`, `tokens_used`, and `cost_usd`. Token count and USD cost are
@@ -65,7 +100,9 @@ python -m pip install -r requirements.txt
 ```
 
 Keep the existing OpenRouter key in macOS Keychain under the generic-password
-service `OPENAI_API_KEY`. No `.env` or manual export is required. Then run:
+service `OPENAI_API_KEY`. It does not need to move into `.env`. Also configure
+the separate backend token and local Google sign-in using `docs/cohort-auth.md`.
+Then run:
 
 ```zsh
 python -m uvicorn main:app --reload
@@ -81,6 +118,7 @@ In another terminal:
 ```zsh
 curl -i http://127.0.0.1:8000/health
 curl -i http://127.0.0.1:8000/ask \
+  -H "Authorization: Bearer ${ASK_API_TOKEN}" \
   -H 'Content-Type: application/json' \
   -d '{"question":"Say hello in one sentence."}'
 ```

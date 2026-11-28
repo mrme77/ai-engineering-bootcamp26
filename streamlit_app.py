@@ -7,6 +7,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from ask_client import request_answer
+from cohort_auth import require_cohort_login
 from usage_limits import MAX_OUTPUT_TOKENS, MAX_QUESTION_CHARACTERS
 
 
@@ -22,6 +23,7 @@ def main() -> None:
         + ";} button[kind='primaryFormSubmit'] {color: var(--lab-ink); font-weight: 700;}</style>"
     )
     st.title("Bootcamp study lab")
+    require_cohort_login()
     st.write("Bring a question. Build your understanding.")
     st.caption("Ask about a bootcamp concept, explore an example, or work through a problem.")
 
@@ -33,7 +35,7 @@ def main() -> None:
             max_chars=MAX_QUESTION_CHARACTERS,
             help=f"Up to {MAX_QUESTION_CHARACTERS:,} characters. Answers are capped at {MAX_OUTPUT_TOKENS} output tokens.",
         )
-        submitted = st.form_submit_button("Ask the study lab", type="primary")
+        submitted = st.form_submit_button("Ask the study lab", type="primary", key="ask_submit")
 
     if submitted:
         if not question.strip():

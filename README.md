@@ -18,6 +18,12 @@ root `.env` file. On macOS, the existing Keychain service `OPENAI_API_KEY` is
 also supported. `.env.example` contains variable names and local defaults only.
 Never commit or share your key.
 
+Google sign-in and approved cohort membership are required to use the UI.
+Follow [the authentication setup guide](docs/cohort-auth.md) to configure Google,
+`COHORT_ALLOWED_EMAILS`, and the shared `ASK_API_TOKEN` on both services. Missing
+authentication settings leave access closed. Local Google settings belong in
+ignored `.streamlit/secrets.toml`; the committed example contains blanks only.
+
 Start the backend:
 
 ```zsh
@@ -42,6 +48,7 @@ Streamlit server when using a deployed backend. Environment values override `.en
 
 ```zsh
 curl -sS http://127.0.0.1:8000/ask \
+  -H "Authorization: Bearer ${ASK_API_TOKEN}" \
   -H 'Content-Type: application/json' \
   -d '{"question":"What is retrieval augmented generation?"}'
 ```
@@ -63,7 +70,9 @@ See [OpenRouter usage accounting](https://github.com/OpenRouterTeam/docs/blob/ma
 Missing or invalid accounting returns 502, even if an answer was generated.
 Such calls may still incur charges. The app does not retry model requests.
 
-Invalid questions return 422, missing credentials return 503, provider or response
+Export `ASK_API_TOKEN` in the terminal before using curl. Direct calls without a
+valid token return 401 before making model requests. `/health` stays public.
+Invalid questions return 422, missing credentials or server protection return 503, provider or response
 failures return 502, and model timeouts return 504. Interactive docs are at `/docs`.
 
 ## Usage limits
@@ -81,7 +90,8 @@ at that output limit. Streamlit also limits question entry and explains rejectio
 The limiter is in memory: it resets when the backend restarts. Run exactly one
 Uvicorn worker and one backend instance. A shared limiter is required before
 scaling to multiple processes or instances. These controls do not authenticate
-visitors or enforce a total spending budget; keep a dedicated, capped provider key.
+visitors or enforce a total spending budget; Google cohort access and the backend
+token provide authentication separately. Keep a dedicated, capped provider key.
 
 ## Verification and weekly work
 

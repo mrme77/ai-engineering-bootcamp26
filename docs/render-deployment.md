@@ -1,5 +1,10 @@
 # Render deployment
 
+Authentication now requires additional private configuration before redeploying:
+the shared `ASK_API_TOKEN` on both services, `COHORT_ALLOWED_EMAILS` on Streamlit,
+and its Google OIDC secret file. Follow [the cohort auth guide](cohort-auth.md).
+The steps below also document the original unauthenticated deployment.
+
 On 2026-11-28, the user confirmed PR #3 was merged, the backend redeployed with
 one worker, and the separate Streamlit service works. The backend's initial
 missing-key error was resolved by renaming `OPENROUTER_API_KEY` to
