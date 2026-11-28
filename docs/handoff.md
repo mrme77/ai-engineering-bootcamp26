@@ -153,6 +153,33 @@ SDK retries are disabled and the timeout is 30 seconds. Invalid questions return
 
 ## Next Work
 
+### 5-Week RAG-Ready Study Curriculum & Concept Bank (2026-11-28)
+
+Added a portfolio-ready, senior-engineer study resource aligned to the Pre-Seed
+Bootcamp Study Assistant specification (`pre-session-check-in/pre-seed-questions.md`)
+at a 10-hour/week pace:
+
+- `docs/study-roadmap.md`: Master 5-week architecture roadmap, Demo Day acceptance
+  traceability matrix, RAG-ready document conventions, and curated frontier-lab index.
+- `curriculum/concepts.json`: Machine-readable concept bank defining the 3 core
+  Milestone 1 concepts (`structured-outputs-and-context-engineering`,
+  `rag-vs-model-training-and-structured-state`,
+  `stateful-agent-loops-and-cross-session-memory`) plus the Week 4 capstone concept,
+  complete with learning objectives, misconception tags, and paired diagnostic +
+  returning-session transfer exercises.
+- `week1/README.md` through `week4/README.md`: RAG-ready concept deep-dives with
+  explicit metadata headers, Mermaid architecture diagrams, repo evolution blueprints,
+  misconception traps, self-assessment quizzes/rubrics, 10-hour schedules, and
+  Definition-of-Done checklists (preserving the existing Week 1 submission checklist).
+- `week5/README.md`: Demo Day live acceptance runbook (Criteria #1–#5), senior-engineer
+  trade-off defense Q&A, and a local ~30B LLM evaluation protocol tailored to an
+  Apple M4 MacBook Pro (48 GB unified memory) covering quantization budgets, MLX /
+  `llama.cpp` / Ollama runtimes, benchmark metrics, and a local data-flow privacy audit.
+
+No runtime Python code was modified in this documentation pass. Next engineering step
+is completing the 4 remaining Week 1 submission checklist items and upgrading `/ask`
+to the Session 1 stepping stone on a reviewed feature branch.
+
 ### Usage limits (2026-11-28)
 
 The user reported a successful `/health` check on their manually deployed Render
