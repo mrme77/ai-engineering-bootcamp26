@@ -10,21 +10,6 @@ from openai import APIConnectionError, APITimeoutError
 import main
 
 
-@pytest.fixture
-def model_client(monkeypatch: pytest.MonkeyPatch) -> Mock:
-    """Replace the SDK client and provide a dummy environment credential."""
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
-    constructor = Mock()
-    constructor.return_value.__enter__ = Mock(return_value=constructor.return_value)
-    constructor.return_value.__exit__ = Mock(return_value=False)
-    constructor.return_value.chat.completions.create.return_value = Mock(
-        choices=[Mock(message=Mock(content="Hello!"))],
-        usage=Mock(model_dump=Mock(return_value={"total_tokens": 25, "cost": 0.0000045})),
-    )
-    monkeypatch.setattr(main, "OpenAI", constructor)
-    return constructor
-
-
 def test_health_returns_ok() -> None:
     """Keep the health endpoint independent of model availability."""
     response = TestClient(main.app).get("/health")
@@ -49,10 +34,11 @@ def test_ask_returns_answer_with_one_model_call(model_client: Mock) -> None:
     )
     create.assert_called_once_with(
         model="openai/gpt-4o-mini", messages=[{"role": "user", "content": "Hello"}],
+        max_completion_tokens=500,
     )
 
 
-@pytest.mark.parametrize("payload", [{}, {"question": "   "}, {"question": 42}])
+@pytest.mark.parametrize("payload", [{}, {"question": "   "}, {"question": 42}, {"question": "x" * 2001}])
 def test_ask_rejects_invalid_question(payload: dict[str, object], model_client: Mock) -> None:
     """Reject invalid input before constructing an API client."""
     assert TestClient(main.app).post("/ask", json=payload).status_code == 422

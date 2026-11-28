@@ -31,7 +31,8 @@ def request_answer(api_url: str, question: str) -> AskResponse:
         raise ValueError("The request timed out. Check the backend before trying again; the call may have been charged.") from exc
     except httpx.HTTPStatusError as exc:
         messages = {
-            422: "Enter a nonempty question and try again.",
+            422: "Enter a question between 1 and 2,000 characters and try again.",
+            429: "The app is busy or has reached its five-question-per-minute limit. Wait a minute before trying again.",
             503: "The backend is missing its OpenRouter key. Configure OPENAI_API_KEY on the backend.",
             502: "The provider response failed validation or could not be completed. Check the backend logs; the call may have been charged.",
             504: "The model request timed out. Check the backend before trying again; the call may have been charged.",

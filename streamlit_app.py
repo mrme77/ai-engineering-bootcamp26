@@ -7,6 +7,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from ask_client import request_answer
+from usage_limits import MAX_OUTPUT_TOKENS, MAX_QUESTION_CHARACTERS
 
 
 def main() -> None:
@@ -29,6 +30,8 @@ def main() -> None:
             "What are you working on?",
             placeholder="For example: How does retrieval help an LLM answer questions about my notes?",
             height=150,
+            max_chars=MAX_QUESTION_CHARACTERS,
+            help=f"Up to {MAX_QUESTION_CHARACTERS:,} characters. Answers are capped at {MAX_OUTPUT_TOKENS} output tokens.",
         )
         submitted = st.form_submit_button("Ask the study lab", type="primary")
 
@@ -51,7 +54,7 @@ def main() -> None:
                 st.caption(f"Model: {result.model}. Usage and cost reported by OpenRouter.")
 
     st.divider()
-    st.caption("Each submitted question makes one model request. Reading and editing your question makes no model calls.")
+    st.caption("Up to 5 questions per minute across the app, with one answer generated at a time. Reading and editing makes no model calls.")
 
 
 if __name__ == "__main__":
