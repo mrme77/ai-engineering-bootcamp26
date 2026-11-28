@@ -2,12 +2,14 @@
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from usage_limits import MAX_QUESTION_CHARACTERS
+
 
 class AskRequest(BaseModel):
     """A question with surrounding whitespace removed."""
 
     model_config = ConfigDict(str_strip_whitespace=True)
-    question: str = Field(min_length=1)
+    question: str = Field(min_length=1, max_length=MAX_QUESTION_CHARACTERS)
 
 
 class ProviderUsage(BaseModel):

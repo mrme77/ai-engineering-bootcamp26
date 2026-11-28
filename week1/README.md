@@ -8,7 +8,8 @@ The current Week 1 application remains at the repository root: `main.py`,
 
 Status reviewed on 2026-11-26. Account settings and live services were not checked.
 
-- [ ] Confirm this repository is a fork of the official Week 1 starter.
+- [x] Repository setup: the user created their own repository instead of forking
+  the official starter. This is an intentional departure from the assignment.
 - [x] Implement local FastAPI `/health` and `/ask` endpoints. The handoff records
   a successful local model call.
 - [x] Ignore `.env` and local `.env` variants. Only `.env.example` is tracked.

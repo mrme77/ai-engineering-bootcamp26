@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from api_models import AskRequest, AskResponse, ProviderUsage
 from credentials import get_api_key
+from usage_limits import MAX_OUTPUT_TOKENS, request_limiter
 
 load_dotenv(Path(__file__).with_name(".env"))
 
@@ -34,6 +35,12 @@ def ask(request: AskRequest) -> AskResponse:
             detail="OPENAI_API_KEY is unavailable. Check macOS Keychain access or set the environment variable.",
         )
 
+    with request_limiter.slot():
+        return generate_answer(request, api_key)
+
+
+def generate_answer(request: AskRequest, api_key: str) -> AskResponse:
+    """Make one capped provider call within the route's reserved usage slot."""
     try:
         with OpenAI(
             api_key=api_key,
@@ -44,6 +51,7 @@ def ask(request: AskRequest) -> AskResponse:
             completion = client.chat.completions.create(
                 model="openai/gpt-4o-mini",
                 messages=[{"role": "user", "content": request.question}],
+                max_completion_tokens=MAX_OUTPUT_TOKENS,
             )
     except APITimeoutError as exc:
         logger.warning("OpenRouter request timed out")

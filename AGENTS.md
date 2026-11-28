@@ -5,8 +5,12 @@
 `docs/handoff.md` records setup, verification, known gaps, and next steps. Update it after material changes.
 
 `main.py` exports the FastAPI `app`, with `GET /health` and `POST /ask`.
-`api_models.py` holds shared validation contracts. `streamlit_app.py` calls the
-backend through `ask_client.py`; `.streamlit/config.toml` defines its neon green
+`api_models.py` holds shared validation contracts. `usage_limits.py` defines
+the backend limits: five accepted model
+requests per rolling minute, one active call, 2,000 input characters, and 500
+output tokens. The limiter is process-local; deploy one backend instance and
+one Uvicorn worker. `streamlit_app.py` calls the backend through `ask_client.py`;
+`.streamlit/config.toml` defines its neon green
 theme. Runtime dependencies are in `requirements.txt`; test dependencies are in
 `requirements-dev.txt`. `tests/` contains pytest tests. `week1/` through `week5/`
 hold weekly notes. `.venv/` is the local, ignored environment.

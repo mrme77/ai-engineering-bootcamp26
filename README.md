@@ -66,6 +66,23 @@ Such calls may still incur charges. The app does not retry model requests.
 Invalid questions return 422, missing credentials return 503, provider or response
 failures return 502, and model timeouts return 504. Interactive docs are at `/docs`.
 
+## Usage limits
+
+The backend accepts up to five model requests per rolling 60 seconds across all
+visitors and allows only one active model call. Busy or over-quota requests return
+429 with a `Retry-After` header, without making a provider call or queuing work.
+Provider failures consume quota because a failed call may still incur charges.
+Invalid input and `/health` checks do not consume model quota.
+
+Questions are limited to 2,000 characters after trimming surrounding whitespace.
+OpenRouter requests use `max_completion_tokens=500`, so answers may be cut short
+at that output limit. Streamlit also limits question entry and explains rejections.
+
+The limiter is in memory: it resets when the backend restarts. Run exactly one
+Uvicorn worker and one backend instance. A shared limiter is required before
+scaling to multiple processes or instances. These controls do not authenticate
+visitors or enforce a total spending budget; keep a dedicated, capped provider key.
+
 ## Verification and weekly work
 
 ```zsh
@@ -79,7 +96,8 @@ usage reporting, and error states. They require no real keys or paid requests.
 `week5/` are reserved for later coursework. [The handoff](docs/handoff.md) records
 verification and remaining work.
 
-Render deployment and live submission proof remain outstanding. Set the
+The user reported a successful Render backend `/health` check. Streamlit deployment,
+live `/ask` proof, and deployment of the usage limits remain outstanding. Set the
 OpenRouter key as `OPENAI_API_KEY` in the backend's hosting environment; it cannot
 use your Mac's Keychain. Submit deployed URLs privately in Maven, keeping them
 out of this repository and public screenshots. Verify wallet settings separately.

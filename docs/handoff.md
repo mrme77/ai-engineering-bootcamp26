@@ -120,6 +120,56 @@ SDK retries are disabled and the timeout is 30 seconds. Invalid questions return
 
 ## Next Work
 
+### Usage limits (2026-11-28)
+
+The user reported a successful `/health` check on their manually deployed Render
+backend. The deployment URL is deliberately not recorded here. They prefer
+Dashboard deployment and do not need to connect the Render plugin to do so.
+Streamlit deployment and live `/ask` proof are not yet confirmed.
+
+On `feat/request-limits`, the user approved five accepted model requests per
+rolling minute across the app, one active call, a 2,000-character question maximum,
+and a 500-output-token cap. `usage_limits.py` uses a lock, rolling timestamps,
+and a context-managed slot that is released even on provider failure. HTTP 429
+responses include `Retry-After`. Invalid inputs and health checks use no quota;
+provider failures count toward quota. `api_models.py` validates question length,
+and `main.py` sends `max_completion_tokens=500`. Streamlit limits text entry and
+explains HTTP 429 errors.
+
+All 48 tests passed, covering rolling-window boundaries, thread contention,
+failure cleanup, provider call counts, oversized input, and safe UI errors.
+No paid calls were made and the live service has not been modified by this work.
+The limiter resets on restart and applies per process. Use one Uvicorn worker and
+one backend instance; add a shared limiter before scaling. `render.yaml` now
+makes the one-worker setting explicit. A dedicated OpenRouter key spending cap
+is still needed to bound total spending over time.
+
+No password or API access token was added. The user wants to understand backend
+token authentication before deciding on it. On 2026-11-28, the user approved
+committing the limits and pending Render configuration and opening a PR. Review,
+merge, and Render redeployment are still required before the limits take effect.
+
+### Render setup preparation (2026-11-27)
+
+Read Render's agent setup and desktop integration instructions. The Render
+plugin was found but its installation and OAuth connection were not yet
+confirmed. No manual MCP configuration or duplicate skills were installed.
+Setup remains unverified until the plugin can successfully list workspaces.
+
+`render.yaml` now defines Free API and Streamlit Web Services, manual deployment
+from `main`, health checks, and private environment-variable entry. The root
+`.python-version` selects Python 3.14. `docs/render-deployment.md` records the
+deployment plan, cold-start behavior, credential configuration, and live checks.
+No Render services have been created or deployed by this change. Confirm existing
+services and the intended workspace after connecting, then review the
+configuration through a PR before deploying it. The user approved committing this
+configuration together with the usage limits on 2026-11-28.
+
+The Blueprint passed validation against Render's published JSON schema.
+Gitleaks found no secrets in the Blueprint, and `git diff --check` passed.
+No application code changed; the application test suite was not rerun for this
+configuration-only preparation.
+
 ### Week 1 submission review (2026-11-26)
 
 Folders `week1/` through `week5/` now hold weekly notes. The application remains
@@ -130,8 +180,8 @@ placeholders pending their requirements.
 Repository inspection confirmed `.env` and `.env.local` are ignored, with only
 `.env.example` tracked among `.env` files. No tracked Render configuration,
 Streamlit UI, or live submission evidence was found during the initial review.
-Official starter-fork status, Render deployment,
-Maven submission, and wallet settings remain unverified. Tests were inspected
+The user confirmed this is their own repository rather than a starter fork.
+Render deployment, Maven submission, and wallet settings remain unverified. Tests were inspected
 but not rerun during this review; no paid provider requests were made.
 
 The user subsequently chose to retain OpenRouter. Usage/cost reporting and the

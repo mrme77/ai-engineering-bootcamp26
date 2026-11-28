@@ -49,7 +49,7 @@ def test_ui_rejects_blank_question_without_request(backend: Mock) -> None:
     backend.assert_not_called()
 
 
-@pytest.mark.parametrize("status", [422, 502, 503, 504, 500])
+@pytest.mark.parametrize("status", [422, 429, 502, 503, 504, 500])
 def test_ui_explains_backend_failure(backend: Mock, status: int) -> None:
     """Display useful safe errors without rendering upstream payloads."""
     backend.return_value = httpx.Response(
