@@ -11,3 +11,6 @@ gatherUsageStats = false
 
 [client]
 showErrorDetails = "none"
+
+[secrets]
+files = [".streamlit/secrets.toml", "/etc/secrets/streamlit-secrets.toml"]

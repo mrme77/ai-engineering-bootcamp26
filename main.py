@@ -4,11 +4,12 @@ import logging
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from openai import APIError, APITimeoutError, OpenAI
 from pydantic import ValidationError
 
 from api_models import AskRequest, AskResponse, ProviderUsage
+from api_auth import require_api_token
 from credentials import get_api_key
 from usage_limits import MAX_OUTPUT_TOKENS, request_limiter
 
@@ -25,7 +26,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.post("/ask", response_model=AskResponse)
+@app.post("/ask", response_model=AskResponse, dependencies=[Depends(require_api_token)])
 def ask(request: AskRequest) -> AskResponse:
     """Answer a question with one OpenRouter request and no SDK retries."""
     api_key = get_api_key()

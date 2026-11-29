@@ -15,6 +15,12 @@ theme. Runtime dependencies are in `requirements.txt`; test dependencies are in
 `requirements-dev.txt`. `tests/` contains pytest tests. `week1/` through `week5/`
 hold weekly notes. `.venv/` is the local, ignored environment.
 
+`cohort_auth.py` gates Streamlit on native Google OIDC and verified-email cohort
+membership. `api_auth.py` protects `/ask` with a shared `ASK_API_TOKEN` of at least
+32 characters. `/health` is public. See `docs/cohort-auth.md` for private Google
+configuration, allowlist management, tests, and rollout. Keep curriculum files
+independent of authentication changes.
+
 ## Build, Test, and Development Commands
 
 Run commands from the repository root using Python 3.11 or newer:

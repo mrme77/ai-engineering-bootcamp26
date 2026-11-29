@@ -83,9 +83,9 @@ def test_failed_call_releases_slot_but_still_consumes_quota(clock: list[float]) 
             pytest.fail("Failed calls still count toward the minute quota")
 
 
-def test_api_rejects_sixth_question_before_calling_provider(model_client: Mock, clock: list[float]) -> None:
+def test_api_rejects_sixth_question_before_calling_provider(model_client: Mock, clock: list[float], api_client: TestClient) -> None:
     """Direct API callers share the same quota as the browser UI."""
-    client = TestClient(main.app)
+    client = api_client
     for _ in range(5):
         assert client.post("/ask", json={"question": "Hello"}).status_code == 200
     rejected = client.post("/ask", json={"question": "Hello"})
@@ -95,17 +95,17 @@ def test_api_rejects_sixth_question_before_calling_provider(model_client: Mock, 
     assert client.get("/health").status_code == 200
 
 
-def test_api_busy_rejection_does_not_call_provider(model_client: Mock) -> None:
+def test_api_busy_rejection_does_not_call_provider(model_client: Mock, api_client: TestClient) -> None:
     """Enforce the concurrency guard at the route boundary."""
     with main.request_limiter.slot():
-        response = TestClient(main.app).post("/ask", json={"question": "Hello"})
+        response = api_client.post("/ask", json={"question": "Hello"})
     assert response.status_code == 429
     model_client.assert_not_called()
 
 
-def test_invalid_inputs_do_not_consume_model_quota(model_client: Mock, clock: list[float]) -> None:
+def test_invalid_inputs_do_not_consume_model_quota(model_client: Mock, clock: list[float], api_client: TestClient) -> None:
     """Reject oversized input before reserving quota; accept the exact maximum."""
-    client = TestClient(main.app)
+    client = api_client
     for _ in range(6):
         assert client.post("/ask", json={"question": "x" * 2001}).status_code == 422
     for _ in range(5):

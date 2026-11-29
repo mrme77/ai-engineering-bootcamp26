@@ -11,6 +11,8 @@ services:
     envVars:
       - key: OPENAI_API_KEY
         sync: false
+      - key: ASK_API_TOKEN
+        sync: false
 
   - type: web
     name: bootcamp-study-ui
@@ -23,4 +25,8 @@ services:
     healthCheckPath: /_stcore/health
     envVars:
       - key: ASK_API_URL
+        sync: false
+      - key: ASK_API_TOKEN
+        sync: false
+      - key: COHORT_ALLOWED_EMAILS
         sync: false

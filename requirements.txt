@@ -3,4 +3,4 @@ uvicorn
 openai
 python-dotenv
 httpx
-streamlit
+streamlit[auth]>=1.66.0

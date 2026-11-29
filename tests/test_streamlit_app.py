@@ -14,6 +14,8 @@ APP_PATH = Path(__file__).resolve().parents[1] / "streamlit_app.py"
 def backend(monkeypatch: pytest.MonkeyPatch) -> Mock:
     """Replace HTTP requests with a known answer and reported usage."""
     monkeypatch.setenv("ASK_API_URL", "http://test-backend/")
+    monkeypatch.setenv("ASK_API_TOKEN", "test-only-backend-access-token-32-characters")
+    monkeypatch.setattr("cohort_auth.require_cohort_login", Mock())
     request = httpx.Request("POST", "http://test-backend/ask")
     post = Mock(return_value=httpx.Response(200, request=request, json={
         "answer": "Retrieval supplies relevant notes to the model.",
@@ -29,13 +31,14 @@ def test_ui_calls_backend_and_displays_answer_and_usage(backend: Mock) -> None:
     assert not app.exception
     backend.assert_not_called()
     app.text_area[0].input(" Explain retrieval ")
-    app.button[0].click().run()
+    app.button(key="ask_submit").click().run()
     assert not app.exception
     assert app.subheader[0].value == "Your answer"
     assert any("Retrieval supplies" in item.value for item in app.markdown)
     assert [item.value for item in app.metric] == ["42", "$0.00001200"]
     backend.assert_called_once_with(
         "http://test-backend/ask", json={"question": "Explain retrieval"}, timeout=45.0,
+        headers={"Authorization": "Bearer test-only-backend-access-token-32-characters"},
     )
 
 
@@ -43,13 +46,13 @@ def test_ui_rejects_blank_question_without_request(backend: Mock) -> None:
     """Whitespace must not spend provider credits."""
     app = AppTest.from_file(APP_PATH).run()
     app.text_area[0].input("   ")
-    app.button[0].click().run()
+    app.button(key="ask_submit").click().run()
     assert app.warning
     assert not app.exception
     backend.assert_not_called()
 
 
-@pytest.mark.parametrize("status", [422, 429, 502, 503, 504, 500])
+@pytest.mark.parametrize("status", [401, 422, 429, 502, 503, 504, 500])
 def test_ui_explains_backend_failure(backend: Mock, status: int) -> None:
     """Display useful safe errors without rendering upstream payloads."""
     backend.return_value = httpx.Response(
@@ -58,7 +61,7 @@ def test_ui_explains_backend_failure(backend: Mock, status: int) -> None:
     )
     app = AppTest.from_file(APP_PATH).run()
     app.text_area[0].input("Explain retrieval")
-    app.button[0].click().run()
+    app.button(key="ask_submit").click().run()
     assert not app.exception
     assert app.error
     assert "private upstream payload" not in app.error[0].value
@@ -84,7 +87,7 @@ def test_ui_handles_transport_and_response_errors(backend: Mock, failure: str) -
         )
     app = AppTest.from_file(APP_PATH).run()
     app.text_area[0].input("Explain retrieval")
-    app.button[0].click().run()
+    app.button(key="ask_submit").click().run()
     assert not app.exception
     assert app.error
     assert "private" not in app.error[0].value

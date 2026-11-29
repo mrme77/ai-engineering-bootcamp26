@@ -3,15 +3,25 @@
 from unittest.mock import Mock
 
 import pytest
+from fastapi.testclient import TestClient
 
 import main
 from usage_limits import ModelRequestLimiter
+
+TEST_API_TOKEN = "test-only-backend-access-token-32-characters"
 
 
 @pytest.fixture(autouse=True)
 def isolated_usage_limit(monkeypatch: pytest.MonkeyPatch) -> None:
     """Give each test a fresh limiter without changing production behavior."""
     monkeypatch.setattr(main, "request_limiter", ModelRequestLimiter())
+    monkeypatch.setenv("ASK_API_TOKEN", TEST_API_TOKEN)
+
+
+@pytest.fixture
+def api_client() -> TestClient:
+    """Provide authenticated API calls while production auth remains enabled."""
+    return TestClient(main.app, headers={"Authorization": f"Bearer {TEST_API_TOKEN}"})
 
 
 @pytest.fixture
